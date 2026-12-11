@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qantas Points toolkit</title>
 <meta name="description" content="Daily Qantas Points deals (Woolworths, BIG W, Qantas app), earn plan, calculators and trackers. Free phone alerts.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cf3f2a">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Qantas Points">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Qantas Points toolkit">
+<meta property="og:description" content="Daily Qantas Points deals (Woolworths, BIG W, Qantas app) with free phone alerts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -54,6 +62,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .alert h2{margin:0 0 4px;font-size:22px}.alert p,.alert ol{margin:0;font-size:15px}.alert ol{padding-left:20px}
 .alert a{color:var(--sun)}.alert code{background:rgba(127,127,127,.25);padding:2px 6px;border-radius:6px;font-size:15px}
 .alert .btn{background:var(--sun);color:#1d1a1a;border:0;font-weight:600}
+.share{display:grid;grid-template-columns:160px minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.share img{width:160px;height:160px;border-radius:12px;background:#fff;display:block}
+.share h3{margin:0 0 6px;font-size:18px}.share p,.share ol{margin:0;font-size:15px}.share ol{padding-left:20px}
+@media(max-width:900px){.share{grid-template-columns:minmax(0,1fr)}}
 .steps{counter-reset:s;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;list-style:none;margin:0;padding:0}
 .steps li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 64px;position:relative}
 .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:800 17px/34px Archivo,sans-serif;text-align:center}
@@ -124,17 +136,27 @@ a{color:var(--red2)}
  <div class="board" id="feed"></div>
  <p class="foot">Found automatically each morning from public deal sites (Free Points, Point Hacks and OzBargain). Ratings are worked out from the headline, so open the deal to check the details. "Great" = about 10+ Qantas points per $1 or a 120k+ card bonus; "Good" = about 5 per $1 or 100k.</p>
 
+ <div id="picked">
  <h2 class="mt">Hand-picked deals</h2>
- <p class="lede">Checked by hand on 8 Dec 2026, so some may have ended. "Open" means the offer was live when checked. "Check" means it was running recently but may have ended.</p>
+ <p class="lede">Checked by hand on 8 Dec 2026. Each one disappears from this list once its end date passes. "Open" means the offer was live when checked. "Check" means it was running recently but may have ended.</p>
  <div class="g3" id="top"></div>
  <div class="filters mt" id="filters" role="group" aria-label="Filter deals"></div>
  <div class="board" id="board"></div>
+ </div>
+
+ <h2 class="mt">Share it &amp; keep it on your phone</h2>
+ <div class="card share">
+  <div><img src="qr.svg" alt="QR code that opens this toolkit" width="160" height="160"></div>
+  <div><h3>Share with mates</h3><p>They can scan the code, or you can send them the link. Each person's trackers stay on their own phone.</p>
+   <p style="margin-top:12px"><button class="btn pri" id="sharebtn" type="button">Share this toolkit</button></p></div>
+  <div><h3>Add it to your home screen</h3><ol><li><b>iPhone (Safari):</b> tap Share, then <b>Add to Home Screen</b>.</li><li><b>Android (Chrome):</b> tap ⋮, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ol><p class="foot" style="margin-top:8px">It then opens like an app, straight to today's deals.</p></div>
+ </div>
 </div></section>
 
 <!-- WOOLWORTHS -->
 <section data-v="woolies" class="band"><div class="wrap">
  <h2>Woolworths, BIG W &amp; Qantas app deals</h2>
- <p class="lede">Every 2,000 Everyday Rewards points become 1,000 Qantas Points, so "10×" at Woolworths = 5 Qantas Points per $1 and "20×" = 10. Gift card offers change every Wednesday. Checked by hand 8 Dec 2026; see the Deals tab for the daily feed.</p>
+ <p class="lede">Every 2,000 Everyday Rewards points become 1,000 Qantas Points, so "10×" at Woolworths = 5 Qantas Points per $1 and "20×" = 10. Gift card offers change every Wednesday. Checked by hand 8 Dec 2026; each one disappears once it ends. See the Deals tab for the daily feed.</p>
  <div class="board" id="wl"></div>
 
  <h2 class="mt">Your weekly Woolworths routine</h2>
@@ -348,17 +370,23 @@ addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
 $('topic').textContent=TOPIC;
 $('copytopic').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(TOPIC);$('copytopic').textContent='Copied: '+TOPIC}catch(e){$('copytopic').textContent=TOPIC}});
 
+/* share */
+const SITE=location.origin+location.pathname;
+$('sharebtn').addEventListener('click',async()=>{const d={title:'Qantas Points toolkit',text:'Daily Qantas Points deals (Woolworths, BIG W, Qantas app) with free phone alerts',url:SITE};
+ try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(SITE);$('sharebtn').textContent='Link copied'}catch(e){if(e&&e.name!=='AbortError')$('sharebtn').textContent=SITE}});
+
 /* live feed */
 const gch=g=>`<span class="chip ${g==='Great'?'c-ok':g==='Good'?'c-wa':'c-bad'}" style="margin-top:6px">${g==='Normal'?'Normal deal':g+' deal'}</span>`;
-let FEED=[],fc=S.f.feed||'All';
+let FEED=[],fc=S.f.feed||'All',big=S.f.big!==false;
+const worth=d=>d.g==='Great'||d.g==='Good'||(d.cat==='Woolworths & BIG W'&&/gift ?cards?/i.test(d.t)&&!d.rate&&!/% off/i.test(d.t));
 const fdate=s=>new Date(s+'T00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
 function drawFeed(){
  const cats=['All',...['Woolworths & BIG W','Qantas app','Cards','Other'].filter(c=>FEED.some(d=>d.cat===c))];if(!cats.includes(fc))fc='All';
- $('ff').innerHTML=FEED.length?cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===fc}">${esc(c)}</button>`).join(''):'';
- const L=FEED.filter(d=>fc==='All'||d.cat===fc);const newest=FEED.length?FEED[0].first_seen:'';
- $('feed').innerHTML=L.length?L.map(d=>`<div class="deal"><div class="r">${esc(d.rate||'—')}<small>${d.rate?'Qantas pts':'open to check rate'}</small></div><div class="txt"><h3>${esc(d.t)}</h3><p>${esc(d.cat)} · via ${esc(d.src)}</p>${gch(d.g)} <a href="${esc(d.u)}" target="_blank" rel="noopener">View deal</a></div><div class="end">${d.first_seen===newest?'<span class="pill p-new">New</span>':''}<b>Found ${esc(fdate(d.first_seen))}</b></div></div>`).join(''):'<p class="empty">No deals in the feed yet. It fills up after the first morning run.</p>';
+ $('ff').innerHTML=FEED.length?cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===fc}">${esc(c)}</button>`).join('')+`<button type="button" data-big="1" aria-pressed="${big}">Big deals only</button>`:'';
+ const L=FEED.filter(d=>(fc==='All'||d.cat===fc)&&(!big||worth(d)));const hid=FEED.filter(d=>(fc==='All'||d.cat===fc)&&big&&!worth(d)).length;const newest=FEED.length?FEED[0].first_seen:'';
+ $('feed').innerHTML=L.length?L.map(d=>`<div class="deal"><div class="r">${esc(d.rate||'—')}<small>${d.rate?'Qantas pts':'open to check rate'}</small></div><div class="txt"><h3>${esc(d.t)}</h3><p>${esc(d.cat)} · via ${esc(d.src)}</p>${gch(d.g)} <a href="${esc(d.u)}" target="_blank" rel="noopener">View deal</a></div><div class="end">${d.first_seen===newest?'<span class="pill p-new">New</span>':''}<b>Found ${esc(fdate(d.first_seen))}</b></div></div>`).join('')+(hid?`<p class="empty">${hid} smaller deal${hid>1?'s':''} hidden. Tap "Big deals only" to show everything.</p>`:''):(FEED.length?'<p class="empty">No big deals in this group right now. Tap "Big deals only" to show everything.</p>':'<p class="empty">No deals in the feed yet. It fills up after the first morning run.</p>');
 }
-$('ff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fc=b.dataset.c;S.f.feed=fc;save();drawFeed()});
+$('ff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.big){big=!big;S.f.big=big}else{fc=b.dataset.c;S.f.feed=fc}save();drawFeed()});
 fetch('deals.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{FEED=j.items||[];
  const u=j.updated?new Date(j.updated):null;
  $('feedmeta').textContent=(u?`Updated ${u.toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}. `:'')+`${FEED.length} deals found in the last 14 days, newest first.`;drawFeed();
@@ -367,9 +395,7 @@ fetch('deals.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{FEED=j.items||
 /* hand-picked deals */
 const DEALS=[
  {cat:'Cards',t:'Qantas Money Titanium',rate:'120k',unit:'bonus pts',d:'120,000 bonus Qantas Points, plus Qantas First Lounge invitations, uncapped points earning and bonus Status Credits. Listed on the Qantas Frequent Flyer member offers page. 120,000 points when you spend $5,000 or more within 90 days of approval (Qantas Money). Check the annual fee before applying.',end:'Until withdrawn',st:'open',g:'Great',u:'https://www.qantas.com/en-au/frequent-flyer'},
- {cat:'Cards',t:'Westpac Altitude Qantas Black',rate:'150k',unit:'bonus pts + 50 SC',d:'The biggest personal-card bonus this month. Check the minimum spend and annual fee on the offer page.',end:'Check offer page',st:'open',g:'Great',u:'https://www.pointhacks.com.au/qantas/best-frequent-flyer-credit-card/'},
  {cat:'Cards',t:'Qantas Money Platinum',rate:'80k',unit:'bonus pts',d:"40,000 points when you spend $5,000 in the first 90 days, plus another 40,000 if you haven't earned Qantas Points on any credit card in the last 24 months. $349 first-year fee.",end:'Until withdrawn',st:'open',g:'Normal',u:'https://www.qantasmoney.com/credit-cards/platinum'},
- {cat:'Cards',t:'Qantas Amex Ultimate',rate:'100k',unit:'bonus pts + 50 SC',d:'Up to 100,000 bonus Qantas Points plus 50 Status Credits for new Amex Card Members. Listed again on Point Hacks on 5 Dec; confirm on the Amex site before applying. $450 annual fee.',end:'Check offer page',st:'open',g:'Good',u:'https://www.pointhacks.com.au/best-frequent-flyer-deals/'},
  {cat:'Cards',t:'ANZ Frequent Flyer Black',rate:'100k',unit:'bonus pts',d:'50,000 points after $6,000 eligible spend in 3 months, plus 50,000 for keeping the card over 12 months. The Qantas member offers page now lists up to 130,000 points and $200 back, so check which offer applies before you apply.',end:'Check offer page',st:'open',g:'Good',u:'https://cardsandbanking.qantas.com/compare-credit-cards'},
  {cat:'Bills',t:'Zip Money sign-up',rate:'25k',unit:'bonus pts',d:'Sign up and spend $6,000 within your first 3 months.',end:'11 Dec 2026',st:'open',g:'Good',u:'https://cardsandbanking.qantas.com/'},
  {cat:'Bills',t:'Pay bills with Sniip',rate:'10k',unit:'bonus pts',d:'Use promo code SNIIP10K, then pay 3 bills totalling $2,500+ within 60 days.',end:'Check offer page',st:'open',g:'Good',u:'https://cardsandbanking.qantas.com/'},
@@ -384,12 +410,17 @@ const DEALS=[
  {cat:'Shopping',t:'Card-linked offers',rate:'200',unit:'pts per offer',d:'Link your Visa or Mastercard in Qantas Shopping for one-off bonuses, like 200 points on a $50+ spend at City Beach (until 13 Dec) or Bonds, or 100 points on a $70+ spend at participating bp stores.',end:'Rotates weekly',st:'open',g:'Normal',u:'https://shopping.qantas.com/'},
  {cat:'Big ticket',t:'Qantas Money Home Loan',rate:'220k',unit:'pts + 100k/yr',d:'Only for a new loan of $500k or more. The interest rate matters far more than the points.',end:'Apply by 15 Dec 2026',st:'open',g:'Normal',u:'https://cardsandbanking.qantas.com/'}
 ];
+/* hand-picked deals hide themselves after their end date (Brisbane date) */
+const EXP={"Qantas Money Titanium": "2027-01-08", "Qantas Money Platinum": "2027-01-08", "ANZ Frequent Flyer Black": "2027-01-08", "Zip Money sign-up": "2026-12-11", "Pay bills with Sniip": "2027-01-08", "Apple e-gift cards on Qantas Marketplace": "2026-12-09", "Woolworths 20× on IKEA, Luxury Escapes, Flight Centre & more": "2026-12-15", "Qantas Marketplace e-gift cards": "2026-12-15", "Qantas Shopping holiday bonuses": "2026-12-31", "Fresh Beauty Co., Canningvale, adidas & belle & bloom via Qantas Shopping": "2026-12-31", "Samsonite via Qantas Shopping": "2026-12-15", "Myer via Qantas Shopping": "2027-01-06", "De'Longhi via Qantas Shopping": "2026-12-15", "Card-linked offers": "2027-01-08", "Qantas Money Home Loan": "2026-12-15", "20× on IKEA, Luxury Escapes, Flight Centre, Timezone, Pandora, Hoyts & RedBalloon gift cards": "2026-12-15", "Christmas Unwrapped: 15 days of Everyday Rewards offers": "2026-12-16", "Woolworths Online: 1,000 points when you pay with PayPal": "2026-12-15", "10× points on fresh Aussie berries": "2026-12-09", "BIG W Black Friday points on products": "2026-12-02", "5× points on discounted Woolworths-group eGift cards": "2026-12-08", "3% off Woolworths and BIG W eGift cards": "2027-06-27"};
+const todayISO=new Date(Date.now()+10*3600e3).toISOString().slice(0,10);
+const live=d=>!EXP[d.t]||EXP[d.t]>=todayISO;
 const pill=s=>s==='open'?'<span class="pill p-open">Open</span>':'<span class="pill p-check">Check</span>';
-$('top').innerHTML=DEALS.filter(d=>['Qantas Money Titanium','Woolworths 20× on IKEA, Luxury Escapes, Flight Centre & more','Apple e-gift cards on Qantas Marketplace'].includes(d.t)).map(d=>`<article class="pass"><div class="hd"><span>${esc(d.cat)}</span>${pill(d.st)}</div><div class="bd"><div class="rate">${esc(d.rate)}</div><h3>${esc(d.t)}</h3><span style="font-size:14px;color:#6b6260">${esc(d.unit)}</span></div><div class="ft"><span>Ends: <b>${esc(d.end)}</b></span><a href="${esc(d.u)}" target="_blank" rel="noopener" style="color:#a8301f">View deal</a></div></article>`).join('');
-const cats=['All',...new Set(DEALS.map(d=>d.cat))];let dc=cats.includes(S.f.d)?S.f.d:'All';
+const DL=DEALS.filter(live);if(!DL.length)$('picked').hidden=true;
+$('top').innerHTML=DL.filter(d=>d.g==='Great'&&d.st==='open').slice(0,3).map(d=>`<article class="pass"><div class="hd"><span>${esc(d.cat)}</span>${pill(d.st)}</div><div class="bd"><div class="rate">${esc(d.rate)}</div><h3>${esc(d.t)}</h3><span style="font-size:14px;color:#6b6260">${esc(d.unit)}</span></div><div class="ft"><span>Ends: <b>${esc(d.end)}</b></span><a href="${esc(d.u)}" target="_blank" rel="noopener" style="color:#a8301f">View deal</a></div></article>`).join('');
+const cats=['All',...new Set(DL.map(d=>d.cat))];let dc=cats.includes(S.f.d)?S.f.d:'All';
 function drawDeals(){
  $('filters').innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===dc}">${esc(c)}</button>`).join('');
- const L=DEALS.filter(d=>dc==='All'||d.cat===dc);
+ const L=DL.filter(d=>dc==='All'||d.cat===dc);
  $('board').innerHTML=L.map(d=>`<div class="deal"><div class="r">${esc(d.rate)}<small>${esc(d.unit)}</small></div><div class="txt"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p>${gch(d.g)} <a href="${esc(d.u)}" target="_blank" rel="noopener">View deal</a></div><div class="end">${pill(d.st)}<b>${esc(d.end)}</b></div></div>`).join('');
 }
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dc=b.dataset.c;S.f.d=dc;save();drawDeals()});
@@ -406,7 +437,8 @@ const WL=[
  {r:'2.5',un:'Qantas pts per $1',t:'5× points on discounted Woolworths-group eGift cards',d:'Woolworths, BIG W, Dan Murphy\'s, BWS, WISH and Your Pick eGift cards in the Everyday Rewards app. Single purchase only. Also discounted, so you get money off as well.',end:'Black Friday sale',st:'check',g:'Good',u:'https://ozbargain.com.au/node/986112'},
  {r:'3%',un:'off',t:'3% off Woolworths and BIG W eGift cards',d:'Buy these in the Everyday Rewards app and use them for your groceries. You save 3%, and you still earn Everyday Rewards points when you shop with them.',end:'27 Jun 2027',st:'open',g:'Good',u:'https://www.everyday.com.au/'},
  {r:'Boosts',un:'personal offers',t:'Your weekly Everyday Rewards Boosts',d:'Each week the app gives you personal offers, like 10× points on certain brands or bonus points for spending $X. You must tap "Boost" before you shop. Woolworths also runs app-wide product promos like "Boost your budget" (10× on participating products).',end:'New offers weekly',st:'open',g:'Good',u:'https://www.everyday.com.au/rewards/woolworths-offer/boost-your-budget.html'}];
-$('wl').innerHTML=WL.map(d=>`<div class="deal"><div class="r">${esc(d.r)}<small>${esc(d.un)}</small></div><div class="txt"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p>${gch(d.g)} <a href="${esc(d.u)}" target="_blank" rel="noopener">Details</a></div><div class="end">${pill(d.st)}<b>${esc(d.end)}</b></div></div>`).join('');
+const WLL=WL.filter(live);
+$('wl').innerHTML=WLL.length?WLL.map(d=>`<div class="deal"><div class="r">${esc(d.r)}<small>${esc(d.un)}</small></div><div class="txt"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p>${gch(d.g)} <a href="${esc(d.u)}" target="_blank" rel="noopener">Details</a></div><div class="end">${pill(d.st)}<b>${esc(d.end)}</b></div></div>`).join(''):'<p class="empty">These hand-picked deals have all ended. See the daily feed on the Deals tab.</p>';
 const WK=[['w1','Tuesday night: check next week\'s gift card offer','Gift card sites post Woolworths\' Wednesday offer in advance'],['w2','Open the Everyday Rewards app and Boost every offer','Boosting is free, so boost everything in case you buy it'],['w3','Scan Everyday Rewards at every Woolworths, BIG W, BWS and Ampol visit','Or add the card to your phone\'s wallet so you never forget'],['w4','In a 20× week, buy gift cards for upcoming spends','Bunnings, Apple, Uber, JB Hi-Fi — whatever you\'d buy anyway'],['w5','Pay with your points credit card','Earns card points on top of Everyday Rewards'],['w6','Open online purchases from the Qantas app\'s Shopping section','Including Woolworths online orders if listed']];
 const wkKey=()=>{const d=today();const back=(d.getDay()+4)%7;return addD(d,-back).toISOString().slice(0,10)};
 S.wk=S.wk&&S.wk.k===wkKey()?S.wk:{k:wkKey()};

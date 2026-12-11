@@ -2,7 +2,8 @@ name: Daily deals
 
 on:
   schedule:
-    - cron: "41 20 * * *"   # 6:41am Brisbane (20:41 UTC); GitHub can run a few minutes late
+    - cron: "41 20 * * *"   # daily alert, 6:41am Brisbane (20:41 UTC); GitHub can run a few minutes late
+    - cron: "34 9 * * 2"    # Tuesday 7:34pm Brisbane: Woolworths gift card preview for Wednesday
   workflow_dispatch:         # "Run workflow" button for a manual run
 
 permissions:
@@ -13,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -20,7 +23,7 @@ jobs:
         env:
           NTFY_TOPIC: qtk-qantas-deals
           SITE_URL: https://torretto92.github.io/qantas-points/
-        run: python scripts/fetch_deals.py
+        run: python scripts/fetch_deals.py ${{ github.event.schedule == '34 9 * * 2' && '--preview' || '' }}
       - name: Save deals for the website
         run: |
           git config user.name "deal-bot"

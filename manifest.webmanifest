@@ -1,0 +1,14 @@
+{
+ "name": "Qantas Points toolkit",
+ "short_name": "Qantas Points",
+ "description": "Daily Qantas Points deals (Woolworths, BIG W, Qantas app), calculators and trackers.",
+ "start_url": "./#deals",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f7f4f1",
+ "theme_color": "#cf3f2a",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+ ]
+}

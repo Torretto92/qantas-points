@@ -7,7 +7,7 @@ A free, phone-friendly toolkit for earning Qantas Points in Australia: a daily d
 ## Get the daily alert on your phone
 1. Install the free **ntfy** app ([iPhone](https://apps.apple.com/app/ntfy/id1625396347) · [Android](https://play.google.com/store/apps/details?id=io.heckel.ntfy)).
 2. Tap **+** and subscribe to `qtk-qantas-deals`.
-3. New deals arrive at about 6:45am Brisbane time.
+3. The best new deals arrive at about 6:45am Brisbane time (smaller ones stay on the website), plus a Woolworths gift card preview on Tuesday evenings before the Wednesday offers start.
 
 ## How it works
 - `.github/workflows/daily-deals.yml` runs every morning on GitHub Actions.

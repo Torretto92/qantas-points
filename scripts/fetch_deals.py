@@ -6,7 +6,8 @@ the Qantas app and Qantas Points, rates them, saves deals.json for the website
 and sends a push alert through ntfy.
 
 Standard library only, so GitHub Actions needs no installs.
-Usage: python scripts/fetch_deals.py [--no-send] [--feeds-dir DIR]
+Usage: python scripts/fetch_deals.py [--preview] [--no-send] [--feeds-dir DIR]
+  --preview  Tuesday-night Woolworths gift card preview instead of the daily alert
 """
 import json, os, re, sys, html, datetime, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
@@ -107,43 +108,83 @@ def load_existing():
         return {"items": []}
 
 
-def notify(new, still, today_label):
+ORDER = {"Great": 0, "Good": 1, "Normal": 2}
+GIFT = re.compile(r"gift ?cards?", re.I)
+
+
+def worth_alerting(d):
+    """Good/Great deals, plus any Woolworths/BIG W gift card offer. Skips freebies and small product bonuses."""
+    if re.search(r"everyday extra|\bfree\b", d["t"], re.I) and d["g"] == "Normal":
+        return False
+    if d["g"] in ("Great", "Good"):
+        return True
+    # unrated Woolworths gift card posts (e.g. the weekly round-up), but not "% off" discounts or low multipliers
+    return d["cat"] == "Woolworths & BIG W" and bool(GIFT.search(d["t"])) and not d["rate"] and "% off" not in d["t"].lower()
+
+
+def line(d):
+    return f"- [{d['g']}] {d['t']}" + (f" - {d['rate']}" if d["rate"] else "")
+
+
+def send(title, lines):
     topic = os.environ.get("NTFY_TOPIC", "").strip()
-    if not topic:
-        print("NTFY_TOPIC not set, skipping alert")
-        return
     site = os.environ.get("SITE_URL", "").strip()
-    order = {"Great": 0, "Good": 1, "Normal": 2}
-    lines = []
-    if new:
-        best = sorted(new, key=lambda d: order[d["g"]])[0]
-        lines.append(f"Best today: {best['t']}" + (f" ({best['rate']}, {best['g']})" if best["rate"] else f" ({best['g']})"))
-        lines.append(best["u"])
-        for cat in ["Woolworths & BIG W", "Qantas app", "Cards", "Other"]:
-            grp = [d for d in new if d["cat"] == cat and d is not best]
-            if grp:
-                lines.append("")
-                lines.append(cat + ":")
-                for d in sorted(grp, key=lambda d: order[d["g"]])[:6]:
-                    lines.append(f"- [{d['g']}] {d['t']}" + (f" - {d['rate']}" if d["rate"] else ""))
-        title = f"Qantas points deals - {today_label}"
-    else:
-        lines.append("No new deals - still running:")
-        for d in sorted(still, key=lambda d: order[d["g"]])[:6]:
-            lines.append(f"- [{d['g']}] {d['t']}")
-        title = f"Qantas points - no new deals ({today_label})"
     if site:
-        lines += ["", "All deals: " + site]
-    body = "\n".join(lines)[:3900].encode("utf-8")
+        lines = lines + ["", "All deals: " + site]
+    body = "\n".join(lines)[:3900]
+    if not topic:
+        print("NTFY_TOPIC not set. Would send:\n" + title + "\n" + body)
+        return
     req = urllib.request.Request(
-        f"https://ntfy.sh/{urllib.parse.quote(topic)}", data=body, method="POST",
+        f"https://ntfy.sh/{urllib.parse.quote(topic)}", data=body.encode("utf-8"), method="POST",
         headers={"Title": title, "Tags": "airplane", **({"Click": site} if site else {})})
     with urllib.request.urlopen(req, timeout=25) as r:
         print("ntfy:", r.status)
 
 
+def daily_alert(new, items, today_label, today):
+    good_new = sorted([d for d in new if worth_alerting(d)], key=lambda d: ORDER[d["g"]])
+    if good_new:
+        best = good_new[0]
+        lines = [f"Best today: {best['t']}" + (f" ({best['rate']}, {best['g']})" if best["rate"] else f" ({best['g']})"), best["u"]]
+        for cat in ["Woolworths & BIG W", "Qantas app", "Cards", "Other"]:
+            grp = [d for d in good_new[1:] if d["cat"] == cat][:6]
+            if grp:
+                lines += ["", cat + ":"] + [line(d) for d in grp]
+        skipped = len(new) - len(good_new)
+        if skipped:
+            lines += ["", f"+{skipped} smaller deals on the website"]
+        send(f"Qantas points deals - {today_label}", lines)
+    else:
+        week_ago = (today - datetime.timedelta(days=7)).isoformat()
+        still = sorted([d for d in items if worth_alerting(d) and d["first_seen"] >= week_ago], key=lambda d: ORDER[d["g"]])[:6]
+        lines = ["No new big deals today" + (" - still running:" if still else ".")] + [line(d) for d in still]
+        send(f"Qantas points - no new big deals ({today_label})", lines)
+
+
+def preview_alert(items, now):
+    """Tuesday evening: Woolworths / BIG W gift card offers, flagging any dated for tomorrow."""
+    tom = now.date() + datetime.timedelta(days=1)
+    keys = [f"{tom.day}-{tom.strftime('%b').lower()}", f"{tom.day} {tom.strftime('%b').lower()}",
+            f"{tom.day}-{tom.strftime('%B').lower()}", f"{tom.day} {tom.strftime('%B').lower()}"]
+    week_ago = (now.date() - datetime.timedelta(days=7)).isoformat()
+    gc = [d for d in items if d["cat"] == "Woolworths & BIG W" and GIFT.search(d["t"]) and d["first_seen"] >= week_ago]
+    tomorrow = [d for d in gc if any(k in (d["u"] + " " + d["t"]).lower() for k in keys)]
+    other = [d for d in gc if d not in tomorrow]
+    lines = []
+    if tomorrow:
+        lines += ["Starting tomorrow:"] + [line(d) + "\n  " + d["u"] for d in sorted(tomorrow, key=lambda d: ORDER[d["g"]])]
+    if other:
+        lines += ([""] if lines else []) + ["Gift card offers posted this week (may be this week's or tomorrow's):"]
+        lines += [line(d) for d in sorted(other, key=lambda d: ORDER[d["g"]])[:6]]
+    if not lines:
+        lines = ["No Woolworths or BIG W gift card offer has been posted yet. Check again tomorrow morning."]
+    lines += ["", "Tip: Boost your Everyday Rewards offers before you shop."]
+    send(f"Woolworths gift cards preview - {tom.strftime('%a %-d %b')}", lines)
+
+
 def main():
-    send = "--no-send" not in sys.argv
+    send_alert = "--no-send" not in sys.argv
     feeds_dir = None
     if "--feeds-dir" in sys.argv:
         feeds_dir = Path(sys.argv[sys.argv.index("--feeds-dir") + 1])
@@ -176,16 +217,16 @@ def main():
     cutoff = (now.date() - datetime.timedelta(days=KEEP_DAYS)).isoformat()
     items = [d for d in old.values() if d["first_seen"] >= cutoff]
     items.sort(key=lambda d: (d["first_seen"], {"Great": 2, "Good": 1, "Normal": 0}[d["g"]]), reverse=True)
-    DEALS_FILE.write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "items": items}, indent=1, ensure_ascii=False))
+    if "--preview" not in sys.argv:  # the Tuesday preview doesn't save, so Wednesday's alert still treats these as new
+        DEALS_FILE.write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "items": items}, indent=1, ensure_ascii=False))
     print(f"{len(found)} feed items, {len(new)} new relevant deals, {len(items)} on the site")
 
-    label = now.strftime("%a %-d %b")
-    if send:
-        notify(new, items, label)
+    if not send_alert:
+        os.environ.pop("NTFY_TOPIC", None)  # print the alert instead of sending it
+    if "--preview" in sys.argv:
+        preview_alert(items, now)
     else:
-        print("--- alert preview ---")
-        for d in new:
-            print(f"[{d['g']}] {d['cat']}: {d['t']} {d['rate']}")
+        daily_alert(new, items, now.strftime("%a %-d %b"), now.date())
 
 
 if __name__ == "__main__":
