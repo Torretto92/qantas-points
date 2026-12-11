@@ -51,8 +51,8 @@
    "u": "https://freepoints.com.au/qantas-marketplace-10-dec-2026/",
    "src": "Free Points",
    "cat": "Qantas app",
-   "g": "Good",
-   "rate": "7.5 pts/$",
+   "g": "Great",
+   "rate": "up to 15 pts/$",
    "first_seen": "2026-12-11"
   },
   {
@@ -60,8 +60,8 @@
    "u": "https://freepoints.com.au/qantas-marketplace-2-dec-2026/",
    "src": "Free Points",
    "cat": "Qantas app",
-   "g": "Normal",
-   "rate": "",
+   "g": "Great",
+   "rate": "10 pts/$",
    "first_seen": "2026-12-11"
   },
   {
@@ -169,7 +169,7 @@
    "src": "OzBargain",
    "cat": "Cards",
    "g": "Normal",
-   "rate": "",
+   "rate": "90k pts",
    "first_seen": "2026-12-11"
   },
   {
@@ -187,7 +187,7 @@
    "src": "OzBargain",
    "cat": "Other",
    "g": "Normal",
-   "rate": "",
+   "rate": "2 pts/$",
    "first_seen": "2026-12-11"
   },
   {

@@ -74,18 +74,22 @@ def rate(t):
     """Return (rating, short rate text). Qantas pts per $1 where it can be worked out."""
     low = t.lower()
     # Card sign-up bonuses: 120k+ Great, 100k Good
-    m = re.search(r"(\d{2,3}),?000\s*(bonus\s*)?(qantas\s*)?(frequent flyer\s*)?points", low)
+    m = re.search(r"(\d{2,3})(?:,?000|k)\s*(bonus\s*)?(qantas\s*)?(frequent flyer\s*)?(points|pts|qff)", low)
     if m and CARD.search(t):
         k = int(m.group(1))
         return ("Great" if k >= 120 else "Good" if k >= 100 else "Normal", f"{k}k pts")
     # Explicit Qantas points per $1
-    m = re.search(r"(\d+(?:\.\d+)?)\s*(qantas\s*)?points?\s*(per|/)\s*\$1", low)
+    m = re.search(r"(\d+(?:\.\d+)?)\s*x?\s*(qantas\s*)?(points?|pts)\s*(per|/|a)\s*(\$1|dollar)", low)
     if m and "everyday" not in low:
         p = float(m.group(1))
         return ("Great" if p >= 10 else "Good" if p >= 5 else "Normal", f"{p:g} pts/$")
     # Everyday Rewards multipliers: 20x = 10 Qantas pts/$, 10x = 5
-    m = re.search(r"(\d+)\s*[x×]\s*(everyday rewards|points|edr)", low) or \
+    m = re.search(r"(\d+)\s*[x×]\s*(everyday rewards|edr)", low) or \
         (WOOLIES.search(t) and re.search(r"\b(\d+)\s*[x×]\b", low))
+    mq = None if m else re.search(r"(\d+)\s*[x×]\s*(qantas\s*)?points", low)
+    if mq and QANTAS.search(t):   # Qantas multipliers are already Qantas pts per $1
+        q = max(int(x) for x in re.findall(r"(\d+)\s*[x×]", low))
+        return ("Great" if q >= 10 else "Good" if q >= 5 else "Normal", f"up to {q} pts/$" if len(re.findall(r"\d+\s*[x×]", low)) > 1 else f"{q} pts/$")
     if m:
         q = int(m.group(1)) / 2
         if VISA_GC.search(t):
