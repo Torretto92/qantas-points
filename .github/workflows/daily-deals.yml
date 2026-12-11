@@ -18,8 +18,8 @@ jobs:
           python-version: "3.12"
       - name: Find deals and send alert
         env:
-          NTFY_TOPIC: ${{ vars.NTFY_TOPIC }}
-          SITE_URL: ${{ vars.SITE_URL }}
+          NTFY_TOPIC: qtk-qantas-deals
+          SITE_URL: https://torretto92.github.io/qantas-points/
         run: python scripts/fetch_deals.py
       - name: Save deals for the website
         run: |
