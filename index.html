@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qantas Points toolkit</title>
+<meta name="description" content="Daily Qantas Points deals (Woolworths, BIG W, Qantas app), earn plan, calculators and trackers. Free phone alerts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f4f1,#141112);--card:light-dark(#fff,#1f1a1b);--ink:light-dark(#1d1a1a,#f3eeec);--mute:light-dark(#6b6260,#a89f9c);
+--line:light-dark(#e6dfda,#352d2e);--red:#cf3f2a;--red2:light-dark(#a8301f,#ef6a55);--sun:#ffc43d;--soft:light-dark(#fbeae6,#2c1c1a);
+--ok:light-dark(#17602d,#7fd69a);--okb:light-dark(#dff3e4,#183322);--wa:light-dark(#7a5600,#ffd36b);--wab:light-dark(#fff0c2,#3a2f12);--bad:light-dark(#a8301f,#ff8f7d);--badb:light-dark(#fde2dd,#3b1d19)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.rate,.num{font-family:Archivo,Inter,sans-serif}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--red);color:#fff;padding-bottom:0}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.hero p{margin:0 0 18px;max-width:62ch;opacity:.92}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(5vw,16px));padding:0 max(5vw,16px)}
+.tabs a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:12px 12px 0 0;min-height:44px;opacity:.85;white-space:nowrap}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs a:focus-visible{outline:2px solid var(--sun)}
+section[data-v]{display:none}section[data-v].on{display:block}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.1;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,24px)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mt{margin-top:28px}
+.pass{display:grid;grid-template-rows:auto 1fr auto;background:#fff;color:#1d1a1a;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.14);border:1px solid var(--line)}
+.pass .hd{padding:14px 18px 4px;font-size:13px;color:#6b6260;display:flex;justify-content:space-between;gap:8px}
+.pass .bd{padding:0 18px 12px}.pass h3{margin:0 0 4px;font-size:18px;line-height:1.2}
+.pass .ft{padding:11px 18px;background:#fff7e0;border-top:2px dashed #d8cfc6;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rate{font-size:clamp(30px,4vw,40px);font-weight:800;line-height:1;color:#a8301f;margin:6px 0 8px;white-space:nowrap}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-open{background:#dff3e4;color:#17602d}.p-check{background:#fff0c2;color:#7a5600}.p-new{background:var(--red);color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.btn,.filters button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.filters button[aria-pressed=true],.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+.board{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.deal{display:grid;grid-template-columns:110px minmax(0,1fr) 150px;gap:4px 18px;padding:16px 20px;border-top:1px solid var(--line)}
+.deal:first-child{border-top:0}
+.deal .r{font:800 22px Archivo,sans-serif;color:var(--red2);line-height:1.1}
+.deal .r small{display:block;font:500 12px Inter,sans-serif;color:var(--mute)}
+.deal h3{margin:0;font-size:17px;line-height:1.3}.deal p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.deal .end{text-align:right;font-size:14px}.deal .end b{display:block;white-space:nowrap}
+.deal a{font-size:14px;font-weight:600}
+.alert{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:center;background:var(--ink);color:var(--bg);border-radius:16px;padding:clamp(16px,2.4vw,24px);margin-bottom:22px}
+.alert h2{margin:0 0 4px;font-size:22px}.alert p,.alert ol{margin:0;font-size:15px}.alert ol{padding-left:20px}
+.alert a{color:var(--sun)}.alert code{background:rgba(127,127,127,.25);padding:2px 6px;border-radius:6px;font-size:15px}
+.alert .btn{background:var(--sun);color:#1d1a1a;border:0;font-weight:600}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;list-style:none;margin:0;padding:0}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 64px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:800 17px/34px Archivo,sans-serif;text-align:center}
+.steps h3{margin:0 0 4px;font-size:18px}.steps p{margin:0;font-size:15px}
+.steps .w{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--red2)}
+.cal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cal div,.tile{background:var(--soft);border-radius:14px;padding:16px}
+.cal b{display:block;font:700 17px Archivo,sans-serif;margin-bottom:4px}.cal span{font-size:14px}
+.f{display:grid;gap:12px}
+.fld label{display:block;font-weight:500;font-size:14px;margin-bottom:4px}
+.fld small{color:var(--mute);font-size:13px}
+input,select{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.result{background:var(--red);color:#fff;border-radius:16px;padding:clamp(18px,3vw,28px)}
+.result .num{font-size:clamp(42px,7vw,68px);font-weight:800;line-height:1;white-space:nowrap}
+.result p{margin:6px 0 0;opacity:.92}
+.verdict{display:inline-block;margin-top:12px;background:var(--sun);color:#1d1a1a;font-weight:700;padding:5px 12px;border-radius:999px}
+.brk{margin:14px 0 0;padding:0;list-style:none;font-size:15px}.brk li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.25)}
+.brk b{white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--soft)}
+.scroll{overflow-x:auto}
+.chip{display:inline-block;border-radius:8px;padding:3px 8px;font-size:13px;font-weight:600;margin:2px 4px 2px 0}
+.c-ok{background:var(--okb);color:var(--ok)}.c-wa{background:var(--wab);color:var(--wa)}.c-bad{background:var(--badb);color:var(--bad)}
+.cc{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.cc h3{margin:0;font-size:17px}.cc .x{background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;min-height:44px;padding:0 8px}
+.cc .meta{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.meter{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:10px 0 6px}.meter span{display:block;height:100%;background:var(--red);transition:width .4s}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;border-top:1px solid var(--line)}
+.foot{font-size:13px;color:var(--mute)}
+a{color:var(--red2)}
+.empty{padding:18px 20px;color:var(--mute)}
+@media(max-width:900px){.g3{grid-template-columns:minmax(0,1fr)}.cal{grid-template-columns:repeat(2,minmax(0,1fr))}.steps,.g2,.alert{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.deal{grid-template-columns:minmax(0,1fr) auto;padding:14px 16px}.deal .end{grid-row:1;grid-column:2}.deal .txt{grid-column:1/-1}.cal{grid-template-columns:minmax(0,1fr)}.fr{grid-template-columns:minmax(0,1fr)}table{font-size:13px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.meter span{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <h1>Qantas Points toolkit</h1>
+ <p>Daily deals for earning Qantas Points (Woolworths and BIG W first, then the Qantas app), the best ways to earn and spend points, and trackers for your cards, balance and status. The deal feed updates every morning, and you can get it as a free phone alert.</p>
+ <nav class="tabs" id="tabs" aria-label="Sections">
+  <a href="#deals">Deals</a><a href="#woolies">Woolworths &amp; app</a><a href="#plan">Earn plan</a><a href="#redeem">Spend points</a><a href="#route">Best route</a><a href="#cards">Card tracker</a><a href="#track">Balance &amp; status</a><a href="#partners">Partners</a>
+ </nav>
+</div></header>
+
+<main>
+<!-- DEALS -->
+<section data-v="deals" class="band"><div class="wrap">
+ <div class="alert">
+  <div><h2>Get these deals on your phone every morning</h2>
+   <ol><li>Install the free <b>ntfy</b> app (<a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a> · <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a>).</li>
+   <li>Tap <b>+</b> and subscribe to <code id="topic"></code></li>
+   <li>A short list of new deals arrives at about 6:45am Brisbane time.</li></ol></div>
+  <div><button class="btn" id="copytopic" type="button">Copy channel name</button><p class="foot" style="color:inherit;opacity:.75;margin-top:8px">No sign-up or email needed. Unsubscribe any time in the app.</p></div>
+ </div>
+
+ <h2>Today's deal feed</h2>
+ <p class="lede" id="feedmeta">Loading…</p>
+ <div class="filters" id="ff" role="group" aria-label="Filter feed"></div>
+ <div class="board" id="feed"></div>
+ <p class="foot">Found automatically each morning from public deal sites (Free Points, Point Hacks and OzBargain). Ratings are worked out from the headline, so open the deal to check the details. "Great" = about 10+ Qantas points per $1 or a 120k+ card bonus; "Good" = about 5 per $1 or 100k.</p>
+
+ <h2 class="mt">Hand-picked deals</h2>
+ <p class="lede">Checked by hand on 8 Dec 2026, so some may have ended. "Open" means the offer was live when checked. "Check" means it was running recently but may have ended.</p>
+ <div class="g3" id="top"></div>
+ <div class="filters mt" id="filters" role="group" aria-label="Filter deals"></div>
+ <div class="board" id="board"></div>
+</div></section>
+
+<!-- WOOLWORTHS -->
+<section data-v="woolies" class="band"><div class="wrap">
+ <h2>Woolworths, BIG W &amp; Qantas app deals</h2>
+ <p class="lede">Every 2,000 Everyday Rewards points become 1,000 Qantas Points, so "10×" at Woolworths = 5 Qantas Points per $1 and "20×" = 10. Gift card offers change every Wednesday. Checked by hand 8 Dec 2026; see the Deals tab for the daily feed.</p>
+ <div class="board" id="wl"></div>
+
+ <h2 class="mt">Your weekly Woolworths routine</h2>
+ <p class="lede">Takes about 5 minutes a week. Tick items off as you go; they reset each Wednesday.</p>
+ <div class="card" id="wk"></div>
+
+ <h2 class="mt">Earning in the Qantas app</h2>
+ <div class="g2">
+  <div class="card"><h3 style="margin:0 0 6px">Qantas Marketplace (buy products)</h3><p style="margin:0">Paying cash for anything on Marketplace earns at least <b>3 points per $1</b>, plus your card's points on top, so about 4–6 points per $1 in total. Watch for double-points and bonus-points items, which show on the product page and in your cart. Points aren't earned on delivery fees or on returned items.</p><p class="foot" style="margin:8px 0 0">Using points on Marketplace is poor value (around 0.35–0.5c each). Pay cash and save your points for flights.</p></div>
+  <div class="card"><h3 style="margin:0 0 6px">Qantas Shopping (other stores)</h3><p style="margin:0">Open Myer, The Iconic, Apple, Booking.com and 450+ other stores from the app's Shopping section before you buy. That earns 1–10 points per $1, more during bonus weeks. Link your Visa or Mastercard to get card-linked offers, like 200 points on a $50 spend.</p></div>
+  <div class="card"><h3 style="margin:0 0 6px">Qantas gift cards</h3><p style="margin:0">Qantas Marketplace, Qantas Wine and TripADeal gift cards earn <b>3 points per $1</b> when you buy them. Marketplace and Wine cards earn again when you spend them. During boosted weeks, selected e-gift cards have earned up to 15 points per $1.</p></div>
+  <div class="card"><h3 style="margin:0 0 6px">Stack it</h3><p style="margin:0">Example: buy a Bunnings gift card at Woolworths in a 20× week (10 pts/$), paying with your points card (1–1.25 pts/$). That's about 11 points per $1 on stuff you'd buy anyway.</p></div>
+ </div>
+</div></section>
+
+<!-- PLAN -->
+<section data-v="plan" class="band"><div class="wrap">
+ <h2>How to earn the most points</h2>
+ <p class="lede">Do these in order. The first three bring in most of your points.</p>
+ <ol class="steps">
+  <li><h3>Link everything once</h3><p>Set Everyday Rewards to convert to Qantas Points, link BP Rewards and Uber to your Qantas number, and link your Visa or Mastercard in Qantas Shopping for card-linked offers.</p><span class="w">~20 min, earns for good</span></li>
+  <li><h3>Take one card sign-up bonus a year</h3><p>Bonuses of 80,000–150,000 points dwarf everything else. Only apply when normal spending will meet the minimum spend, and pay the card off in full each month. Track each one on the Card tracker tab.</p><span class="w">80k–150k points</span></li>
+  <li><h3>Do the Wednesday gift card check</h3><p>Woolworths starts new gift card offers every Wednesday. In a 20× week you earn 10 Qantas Points per $1. Buy cards for shops you'll use anyway and pay with your points card.</p><span class="w">5–10 pts per $1, plus card points</span></li>
+  <li><h3>Start every online buy at Qantas Shopping</h3><p>Click through the portal first. Base rates run 1–10 points per $1, and bonus weeks double them. Turn off your ad blocker so the purchase is tracked.</p><span class="w">1–10 pts per $1</span></li>
+  <li><h3>Earn on fuel twice</h3><p>Scan BP Rewards and pay with your points card. Premium 98 (BP Ultimate) earns 2 pts per litre; diesel and other fuels earn 1.</p><span class="w">1–2 pts/L, plus card points</span></li>
+  <li><h3>Book travel through Qantas</h3><p>Qantas Hotels earns 3 pts per $1, and Luxury Offers earn 6. Double and triple promos come up regularly, so check before booking anywhere else.</p><span class="w">3–9 pts per $1</span></li>
+  <li><h3>Earn on bills and insurance</h3><p>Sniip and Zip have run sign-up bonuses. Qantas insurance and Red Energy add ongoing points. Only switch if the price is close to what you pay now.</p><span class="w">10k–25k bonuses</span></li>
+  <li><h3>Collect Status Credits on the ground</h3><p>From 8 Dec 2026, everyday earning across ten categories adds up to 140 Status Credits a year. Track your progress on the Balance &amp; status tab.</p><span class="w">Up to 140 SC</span></li>
+  <li><h3>Spend points on flights, not shopping</h3><p>Business class Classic Rewards often return 2–3c per point. Gift cards and store items return around 0.5c. See the Spend points tab.</p><span class="w">Up to 5× the value</span></li>
+  <li><h3>Keep points alive and don't buy them</h3><p>Points expire after 18 months with no activity, and any earn resets the clock. Buying points, even at a 50% bonus, usually costs more than earning them.</p><span class="w">Protects what you've earned</span></li>
+ </ol>
+ <h2 class="mt">When the big deals come up</h2>
+ <p class="lede">Deals follow a pattern, so these are the times to look.</p>
+ <div class="cal">
+  <div><b>Every Wednesday</b><span>New gift card offers at Woolworths, BIG W and in the Everyday Rewards app. 20× weeks are the ones to look for.</span></div>
+  <div><b>Start of each month</b><span>Credit card sign-up offers change, sometimes with bigger bonuses or added Status Credits.</span></div>
+  <div><b>Black Friday → Christmas</b><span>Qantas Shopping's biggest bonus season. Many store bonuses run until 24 or 31 December.</span></div>
+  <div><b>Every couple of months</b><span>Points-purchase sales with up to 50% bonus. Usually worth skipping.</span></div>
+ </div>
+</div></section>
+
+<!-- REDEEM -->
+<section data-v="redeem" class="band"><div class="wrap">
+ <h2>Get the most from every point</h2>
+ <p class="lede">The same 100,000 points can be worth about $500 as gift cards or $2,500+ as a business class seat. Use the calculator to check any redemption before you book.</p>
+ <div class="g2">
+  <div class="card f">
+   <h3 style="margin:0">Is this redemption worth it?</h3>
+   <div class="fld"><label for="cp_cash">Cash price of the same flight or item</label><input id="cp_cash" type="number" inputmode="decimal" min="0" value="2850"></div>
+   <div class="fr">
+    <div class="fld"><label for="cp_pts">Points needed</label><input id="cp_pts" type="number" inputmode="numeric" min="0" value="98400"></div>
+    <div class="fld"><label for="cp_tax">Taxes &amp; fees paid ($)</label><input id="cp_tax" type="number" inputmode="decimal" min="0" value="250"></div>
+   </div>
+   <small style="color:var(--mute)">The example is Sydney–Tokyo business class. Change the numbers to your own flight.</small>
+  </div>
+  <div class="result" aria-live="polite">
+   <div style="font-size:14px;opacity:.9">Value per point</div>
+   <div class="num" id="cp_out">0c</div>
+   <p id="cp_note"></p>
+   <span class="verdict" id="cp_v"></span>
+  </div>
+ </div>
+
+ <h2 class="mt">What points are worth, by use</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>How you use them</th><th class="n">Typical value</th><th>Verdict</th></tr></thead><tbody id="vals"></tbody></table></div>
+ <p class="foot">The 1.3c benchmark and 1.9c "strong" level come from Rewards That Fly's November 2026 valuations.</p>
+
+ <h2 class="mt">Classic Reward prices from Brisbane</h2>
+ <p class="lede">These are one-way Qantas-operated prices in points, before taxes. Partner airlines like Emirates and oneworld use their own tables. Distances are approximate.</p>
+ <div class="fr" style="max-width:520px;margin-bottom:12px">
+  <div class="fld"><label for="z_mi">Or enter a distance (miles)</label><input id="z_mi" type="number" inputmode="numeric" min="0" placeholder="e.g. 4446"></div>
+  <div class="fld"><label>&nbsp;</label><div id="z_out" style="padding-top:10px;font-weight:600"></div></div>
+ </div>
+ <div class="scroll"><table><thead><tr><th>Route</th><th class="n">Zone</th><th class="n">Economy</th><th class="n">Prem eco</th><th class="n">Business</th><th class="n">First</th></tr></thead><tbody id="zones"></tbody></table></div>
+
+ <h2 class="mt">Reward seat watch</h2>
+ <p class="lede">Keep a list of the routes you'd like to fly on points. Qantas doesn't publish seat availability, so for seat-by-seat alerts set the same routes up in a seat alert service like AwardFares or Seats.aero.</p>
+ <div class="card"><div id="watch"></div>
+  <div class="fr" style="margin-top:12px">
+   <div class="fld"><label for="w_r">Add a route</label><input id="w_r" placeholder="e.g. Brisbane → Bali"></div>
+   <div class="fld"><label for="w_c">Cabin</label><select id="w_c"><option>Business</option><option>Premium economy</option><option>Economy</option><option>First</option></select></div>
+  </div>
+  <p style="margin:12px 0 0"><button class="btn pri" id="w_add" type="button">Add route</button></p>
+  <p class="foot" style="margin:10px 0 0">Routes you add here are saved on this device only.</p>
+ </div>
+</div></section>
+
+<!-- ROUTE -->
+<section data-v="route" class="band"><div class="wrap">
+ <h2>Best route for a big purchase</h2>
+ <p class="lede">Stack every earning layer on one purchase: gift card promo, then the shopping portal, then your points card, plus any card-linked offer.</p>
+ <div class="g2">
+  <div class="card f">
+   <div class="fld"><label for="rt_amt">Purchase amount ($)</label><input id="rt_amt" type="number" inputmode="decimal" min="0" value="2199"></div>
+   <div class="fld"><label for="rt_gc">Gift card promo this week</label><select id="rt_gc"><option value="10">20× Everyday Rewards (10 pts/$)</option><option value="5">10× Everyday Rewards (5 pts/$)</option><option value="3">Qantas Marketplace gift card (3 pts/$)</option><option value="0" selected>None</option></select></div>
+   <div class="fr">
+    <div class="fld"><label for="rt_portal">Qantas Shopping rate (pts/$)</label><input id="rt_portal" type="number" inputmode="decimal" min="0" value="0"><small>0 if the store isn't in the portal or you're buying in store</small></div>
+    <div class="fld"><label for="rt_card">Card earn rate (pts/$)</label><input id="rt_card" type="number" inputmode="decimal" min="0" step="0.25" value="1.25"></div>
+   </div>
+   <div class="fld"><label for="rt_link">Card-linked bonus (points)</label><input id="rt_link" type="number" inputmode="numeric" min="0" value="0"></div>
+   <small style="color:var(--mute)">The example is a $2,199 laptop. With 20× Apple gift cards that would earn about 22,000 Qantas Points from the gift cards alone. Some stores' gift card purchases may not earn card points, so check your card's terms.</small>
+  </div>
+  <div class="result" aria-live="polite">
+   <div style="font-size:14px;opacity:.9">Points from this purchase</div>
+   <div class="num" id="rt_out">0</div>
+   <p id="rt_val"></p>
+   <ul class="brk" id="rt_brk"></ul>
+   <span class="verdict" id="rt_tip"></span>
+  </div>
+ </div>
+</div></section>
+
+<!-- CARDS -->
+<section data-v="cards" class="band"><div class="wrap">
+ <h2>Credit card bonus tracker</h2>
+ <p class="lede">Log each card you open. The tracker shows the spend deadline, when the annual fee is due (cancel or keep before then), and when you can get the bonus again. Saved on this device only.</p>
+ <div class="g2">
+  <div class="card f">
+   <div class="fld"><label for="c_name">Card</label><input id="c_name" placeholder="e.g. Qantas Money Platinum"></div>
+   <div class="fr">
+    <div class="fld"><label for="c_date">Approved on</label><input id="c_date" type="date"></div>
+    <div class="fld"><label for="c_bonus">Bonus points</label><input id="c_bonus" type="number" inputmode="numeric" min="0" placeholder="80000"></div>
+   </div>
+   <div class="fr">
+    <div class="fld"><label for="c_spend">Min spend ($)</label><input id="c_spend" type="number" inputmode="numeric" min="0" placeholder="5000"></div>
+    <div class="fld"><label for="c_days">Spend within (days)</label><input id="c_days" type="number" inputmode="numeric" min="0" value="90"></div>
+   </div>
+   <div class="fr">
+    <div class="fld"><label for="c_fee">Annual fee ($)</label><input id="c_fee" type="number" inputmode="numeric" min="0" placeholder="349"></div>
+    <div class="fld"><label for="c_rule">Bonus again after (months)</label><input id="c_rule" type="number" inputmode="numeric" min="0" value="24"><small>Often 12, 18 or 24; check the terms</small></div>
+   </div>
+   <p style="margin:4px 0 0"><button class="btn pri" id="c_add" type="button">Add card</button></p>
+  </div>
+  <div class="card"><h3 style="margin:0 0 4px">Your cards</h3><div id="c_list"></div></div>
+ </div>
+</div></section>
+
+<!-- TRACK -->
+<section data-v="track" class="band"><div class="wrap">
+ <div class="g2">
+  <div class="card f">
+   <h2 style="margin:0">Points balance &amp; expiry</h2>
+   <p class="lede" style="margin:0">Points expire after 18 months with no earning or spending. Any activity resets the clock.</p>
+   <div class="fr">
+    <div class="fld"><label for="b_bal">Current balance</label><input id="b_bal" type="number" inputmode="numeric" min="0" placeholder="25000"></div>
+    <div class="fld"><label for="b_last">Last earn or spend</label><input id="b_last" type="date"></div>
+   </div>
+   <div id="b_out" class="tile"></div>
+  </div>
+  <div class="card f">
+   <h2 style="margin:0">Status Credits</h2>
+   <p class="lede" style="margin:0">Silver needs 300, Gold 700 and Platinum 1,400 Status Credits, plus 4 eligible Qantas or Jetstar flights each membership year.</p>
+   <div class="fr">
+    <div class="fld"><label for="s_cur">Status Credits so far</label><input id="s_cur" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+    <div class="fld"><label for="s_fl">Eligible flights so far</label><input id="s_fl" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+   </div>
+   <div class="fr">
+    <div class="fld"><label for="s_tier">Aiming for</label><select id="s_tier"><option value="300">Silver (300)</option><option value="700">Gold (700)</option><option value="1400">Platinum (1,400)</option></select></div>
+    <div class="fld"><label for="s_end">Membership year ends</label><input id="s_end" type="date"></div>
+   </div>
+   <div><div class="meter"><span id="s_bar" style="width:0"></span></div><div class="ticks"><span>0</span><span id="s_goal"></span></div></div>
+   <div id="s_out"></div>
+   <h3 style="margin:8px 0 0;font-size:17px">On-the-ground Status Credits (from 8 Dec 2026)</h3>
+   <div id="s_ground"></div>
+   <p class="foot" style="margin:0">There are ten categories worth up to 140 Status Credits in total. These three are the confirmed ones that are easiest to hit.</p>
+  </div>
+ </div>
+ <p style="margin-top:16px"><button class="btn" id="bk_copy" type="button">Copy backup of my data</button> <button class="btn" id="bk_paste" type="button">Restore from backup</button></p>
+ <div id="bk_box" style="display:none" class="card f"><label for="bk_txt" style="font-weight:500">Paste a backup here, then press Restore</label><input id="bk_txt"><p style="margin:0"><button class="btn pri" id="bk_go" type="button">Restore</button> <span id="bk_msg" class="foot"></span></p></div>
+</div></section>
+
+<!-- PARTNERS -->
+<section data-v="partners" class="band"><div class="wrap">
+ <h2>Is this a good deal?</h2>
+ <p class="lede">These are rules of thumb from recent deals, so you can tell whether a new offer is worth acting on.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Deal type</th><th>Normal</th><th>Good</th><th>Great — act on it</th></tr></thead><tbody id="bench"></tbody></table></div>
+ <h2 class="mt">Every way to earn</h2>
+ <p class="lede">Typical earn rates as at Nov 2026. Rates change and bonus offers come and go, so check the partner's terms before you sign up.</p>
+ <div class="filters" id="pf" role="group" aria-label="Filter partners"></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Partner</th><th>Earn rate</th><th>How to get the most</th></tr></thead><tbody id="parts"></tbody></table></div>
+</div></section>
+</main>
+
+<p class="band foot"><span class="wrap" style="display:block">An unofficial, fan-made tool. Not affiliated with or endorsed by Qantas, Woolworths or any partner named here. Earn rates, prices and offers come from public information and change often; terms, eligibility and minimum spends apply. This isn't financial advice. Your trackers save on your own device only and are never uploaded; use "Copy backup" to move them to another device.</span></p>
+
+<script>
+{
+const TOPIC='qtk-qantas-deals';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=n=>Math.round(n).toLocaleString('en-AU');
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:0};
+let S={};try{S=JSON.parse(localStorage.getItem('qtk')||'{}')}catch(e){}
+S.cards=S.cards||[];S.watch=S.watch||[{r:'Brisbane → Los Angeles',c:'Business'},{r:'Brisbane → Tokyo',c:'Business'},{r:'Brisbane → Auckland',c:'Business'},{r:'Brisbane → Bangkok',c:'Business'},{r:'Brisbane → London (Europe)',c:'Business'}];S.f=S.f||{};
+const save=()=>{try{localStorage.setItem('qtk',JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const addM=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x};
+const fd=d=>d.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+const days=d=>Math.round((d-today())/864e5);
+
+/* tabs */
+const VIEWS=['deals','woolies','plan','redeem','route','cards','track','partners'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'deals';
+ document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+ document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const cur=document.querySelector('#tabs a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+
+/* alerts */
+$('topic').textContent=TOPIC;
+$('copytopic').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(TOPIC);$('copytopic').textContent='Copied: '+TOPIC}catch(e){$('copytopic').textContent=TOPIC}});
+
+/* live feed */
+const gch=g=>`<span class="chip ${g==='Great'?'c-ok':g==='Good'?'c-wa':'c-bad'}" style="margin-top:6px">${g==='Normal'?'Normal deal':g+' deal'}</span>`;
+let FEED=[],fc=S.f.feed||'All';
+const fdate=s=>new Date(s+'T00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+function drawFeed(){
+ const cats=['All',...['Woolworths & BIG W','Qantas app','Cards','Other'].filter(c=>FEED.some(d=>d.cat===c))];if(!cats.includes(fc))fc='All';
+ $('ff').innerHTML=FEED.length?cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===fc}">${esc(c)}</button>`).join(''):'';
+ const L=FEED.filter(d=>fc==='All'||d.cat===fc);const newest=FEED.length?FEED[0].first_seen:'';
+ $('feed').innerHTML=L.length?L.map(d=>`<div class="deal"><div class="r">${esc(d.rate||'—')}<small>${d.rate?'Qantas pts':'open to check rate'}</small></div><div class="txt"><h3>${esc(d.t)}</h3><p>${esc(d.cat)} · via ${esc(d.src)}</p>${gch(d.g)} <a href="${esc(d.u)}" target="_blank" rel="noopener">View deal</a></div><div class="end">${d.first_seen===newest?'<span class="pill p-new">New</span>':''}<b>Found ${esc(fdate(d.first_seen))}</b></div></div>`).join(''):'<p class="empty">No deals in the feed yet. It fills up after the first morning run.</p>';
+}
+$('ff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fc=b.dataset.c;S.f.feed=fc;save();drawFeed()});
+fetch('deals.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{FEED=j.items||[];
+ const u=j.updated?new Date(j.updated):null;
+ $('feedmeta').textContent=(u?`Updated ${u.toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}. `:'')+`${FEED.length} deals found in the last 14 days, newest first.`;drawFeed();
+}).catch(()=>{$('feedmeta').textContent="The deal feed couldn't be loaded right now.";drawFeed()});
+
+/* hand-picked deals */
+const DEALS=[
+ {cat:'Cards',t:'Qantas Money Titanium',rate:'120k',unit:'bonus pts',d:'120,000 bonus Qantas Points, plus Qantas First Lounge invitations, uncapped points earning and bonus Status Credits. Listed on the Qantas Frequent Flyer member offers page. 120,000 points when you spend $5,000 or more within 90 days of approval (Qantas Money). Check the annual fee before applying.',end:'Until withdrawn',st:'open',g:'Great',u:'https://www.qantas.com/en-au/frequent-flyer'},
+ {cat:'Cards',t:'Westpac Altitude Qantas Black',rate:'150k',unit:'bonus pts + 50 SC',d:'The biggest personal-card bonus this month. Check the minimum spend and annual fee on the offer page.',end:'Check offer page',st:'open',g:'Great',u:'https://www.pointhacks.com.au/qantas/best-frequent-flyer-credit-card/'},
+ {cat:'Cards',t:'Qantas Money Platinum',rate:'80k',unit:'bonus pts',d:"40,000 points when you spend $5,000 in the first 90 days, plus another 40,000 if you haven't earned Qantas Points on any credit card in the last 24 months. $349 first-year fee.",end:'Until withdrawn',st:'open',g:'Normal',u:'https://www.qantasmoney.com/credit-cards/platinum'},
+ {cat:'Cards',t:'Qantas Amex Ultimate',rate:'100k',unit:'bonus pts + 50 SC',d:'Up to 100,000 bonus Qantas Points plus 50 Status Credits for new Amex Card Members. Listed again on Point Hacks on 5 Dec; confirm on the Amex site before applying. $450 annual fee.',end:'Check offer page',st:'open',g:'Good',u:'https://www.pointhacks.com.au/best-frequent-flyer-deals/'},
+ {cat:'Cards',t:'ANZ Frequent Flyer Black',rate:'100k',unit:'bonus pts',d:'50,000 points after $6,000 eligible spend in 3 months, plus 50,000 for keeping the card over 12 months. The Qantas member offers page now lists up to 130,000 points and $200 back, so check which offer applies before you apply.',end:'Check offer page',st:'open',g:'Good',u:'https://cardsandbanking.qantas.com/compare-credit-cards'},
+ {cat:'Bills',t:'Zip Money sign-up',rate:'25k',unit:'bonus pts',d:'Sign up and spend $6,000 within your first 3 months.',end:'11 Dec 2026',st:'open',g:'Good',u:'https://cardsandbanking.qantas.com/'},
+ {cat:'Bills',t:'Pay bills with Sniip',rate:'10k',unit:'bonus pts',d:'Use promo code SNIIP10K, then pay 3 bills totalling $2,500+ within 60 days.',end:'Check offer page',st:'open',g:'Good',u:'https://cardsandbanking.qantas.com/'},
+ {cat:'Gift cards',t:'Apple e-gift cards on Qantas Marketplace',rate:'10',unit:'pts per $1',d:'10 Qantas Points per $1 on $25–$500 Apple digital gift cards, bought online in the Qantas app or website. Same as a Woolworths 20× week, without the trip to the shop.',end:'9 Dec 2026',st:'open',g:'Great',u:'https://gcdb.com.au/offer/15039/'},
+ {cat:'Gift cards',t:'Woolworths 20× on IKEA, Luxury Escapes, Flight Centre & more',rate:'10',unit:'pts per $1',d:'20× Everyday Rewards on Luxury Escapes, IKEA, Flight Centre, Timezone, Pandora, Hoyts and RedBalloon gift cards. In store only, no Boost needed. Limit 5 a day (Flight Centre 2 a day, $6.95 fee).',end:'Wed 9 – Tue 15 Dec',st:'open',g:'Great',u:'https://freepoints.com.au/woolworths-9-dec-2026/'},
+ {cat:'Gift cards',t:'Qantas Marketplace e-gift cards',rate:'15',unit:'pts per $1 max',d:'Boosted points on selected e-gift cards. Qantas Marketplace and Qantas Wine gift cards earn when you buy them and again when you spend them.',end:'May have ended',st:'check',g:'Great',u:'https://www.pointhacks.com.au/qantas/bonus-points-offers/'},
+ {cat:'Shopping',t:'Qantas Shopping holiday bonuses',rate:'265+',unit:'stores on bonus',d:'Bonus points at stores like Adore Beauty, The Good Guys, BCF and Bonds. Each store has its own end date.',end:'24 or 31 Dec 2026',st:'open',g:'Good',u:'https://marketplace.qantas.com/au/retail-offers'},
+ {cat:'Shopping',t:'Fresh Beauty Co., Canningvale, adidas & belle & bloom via Qantas Shopping',rate:'7–8',unit:'pts per $1',d:'Fresh Beauty Co. 8 pts/$ (was 3), Canningvale 7, adidas 7 (was 4, double points), belle & bloom 7 (was 4). Linen House and ASICS are 6. Click through from Qantas Shopping first.',end:'Most run to 24 or 31 Dec',st:'open',g:'Good',u:'https://shopping.qantas.com/offers-and-more'},
+ {cat:'Shopping',t:'Samsonite via Qantas Shopping',rate:'10',unit:'pts per $1 (was 3)',d:'Good timing if you need luggage before a trip.',end:'Short-term bonus',st:'check',g:'Great',u:'https://shopping.qantas.com/'},
+ {cat:'Shopping',t:'Myer via Qantas Shopping',rate:'3',unit:'pts per $1 (was 2)',d:'Online only, click through from Qantas Shopping. The earlier 5 pts/$ bonus has ended.',end:'About 29 days left',st:'open',g:'Normal',u:'https://shopping.qantas.com/myer'},
+ {cat:'Shopping',t:"De'Longhi via Qantas Shopping",rate:'7',unit:'pts per $1 (was 5)',d:'Coffee machines and appliances.',end:'Short-term bonus',st:'check',g:'Good',u:'https://shopping.qantas.com/'},
+ {cat:'Shopping',t:'Card-linked offers',rate:'200',unit:'pts per offer',d:'Link your Visa or Mastercard in Qantas Shopping for one-off bonuses, like 200 points on a $50+ spend at City Beach (until 13 Dec) or Bonds, or 100 points on a $70+ spend at participating bp stores.',end:'Rotates weekly',st:'open',g:'Normal',u:'https://shopping.qantas.com/'},
+ {cat:'Big ticket',t:'Qantas Money Home Loan',rate:'220k',unit:'pts + 100k/yr',d:'Only for a new loan of $500k or more. The interest rate matters far more than the points.',end:'Apply by 15 Dec 2026',st:'open',g:'Normal',u:'https://cardsandbanking.qantas.com/'}
+];
+const pill=s=>s==='open'?'<span class="pill p-open">Open</span>':'<span class="pill p-check">Check</span>';
+$('top').innerHTML=DEALS.filter(d=>['Qantas Money Titanium','Woolworths 20× on IKEA, Luxury Escapes, Flight Centre & more','Apple e-gift cards on Qantas Marketplace'].includes(d.t)).map(d=>`<article class="pass"><div class="hd"><span>${esc(d.cat)}</span>${pill(d.st)}</div><div class="bd"><div class="rate">${esc(d.rate)}</div><h3>${esc(d.t)}</h3><span style="font-size:14px;color:#6b6260">${esc(d.unit)}</span></div><div class="ft"><span>Ends: <b>${esc(d.end)}</b></span><a href="${esc(d.u)}" target="_blank" rel="noopener" style="color:#a8301f">View deal</a></div></article>`).join('');
+const cats=['All',...new Set(DEALS.map(d=>d.cat))];let dc=cats.includes(S.f.d)?S.f.d:'All';
+function drawDeals(){
+ $('filters').innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===dc}">${esc(c)}</button>`).join('');
+ const L=DEALS.filter(d=>dc==='All'||d.cat===dc);
+ $('board').innerHTML=L.map(d=>`<div class="deal"><div class="r">${esc(d.rate)}<small>${esc(d.unit)}</small></div><div class="txt"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p>${gch(d.g)} <a href="${esc(d.u)}" target="_blank" rel="noopener">View deal</a></div><div class="end">${pill(d.st)}<b>${esc(d.end)}</b></div></div>`).join('');
+}
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dc=b.dataset.c;S.f.d=dc;save();drawDeals()});
+drawDeals();
+
+/* woolworths */
+const WL=[
+ {r:'10',un:'Qantas pts per $1',t:'20× on IKEA, Luxury Escapes, Flight Centre, Timezone, Pandora, Hoyts & RedBalloon gift cards',d:'In store at Woolworths, scan Everyday Rewards, no Boost needed. Limit 5 cards a day (Flight Centre: 2 a day, $6.95 fee). IKEA $100/$200, Timezone and Luxury Escapes variable load.',end:'Wed 9 – Tue 15 Dec',st:'open',g:'Great',u:'https://freepoints.com.au/woolworths-9-dec-2026/'},
+ {r:'10',un:'Qantas pts per $1',t:'Apple e-gift cards on Qantas Marketplace',d:'Buy $25–$500 Apple digital gift cards in the Qantas app. Same points as a Woolworths 20× week, bought online with no tampering risk. Pay with your points card for extra.',end:'9 Dec 2026',st:'open',g:'Great',u:'https://gcdb.com.au/offer/15039/'},
+ {r:'Daily',un:'app offers',t:'Christmas Unwrapped: 15 days of Everyday Rewards offers',d:'A new offer unlocks in the Everyday Rewards app each day from 2 Dec, across Woolworths, BIG W, BWS, Petstock and Everyday Gifting. One example is 2,000 points on a $250 Woolworths shop (about 4 Qantas pts per $1). Open the app daily and tap Boost. Each offer has 4–17 days to use it.',end:'New offers until 16 Dec',st:'open',g:'Good',u:'https://newshub.medianet.com.au/2026/12/everyday-rewards-gives-members-up-to-5-million-worth-of-points-through-15-days-of-christmas-unwrapped-offers/184891/'},
+ {r:'500',un:'Qantas pts (1,000 EDR)',t:'Woolworths Online: 1,000 points when you pay with PayPal',d:'Boost the offer in the Everyday Rewards app first, then place a Woolworths Online order at or above the minimum order value and pay with PayPal. Some members report a bigger targeted version (3,000 points).',end:'15 Dec 2026',st:'open',g:'Good',u:'https://www.ozbargain.com.au/node/986943'},
+ {r:'5',un:'Qantas pts per $1',t:'10× points on fresh Aussie berries',d:'Tap "Boost" on the offer in the Everyday Rewards app first, then buy participating fresh berries (strawberries, raspberries, blueberries).',end:'Wed 9 Dec',st:'open',g:'Good',u:'https://www.everyday.com.au/'},
+ {r:'1000s',un:'Everyday Rewards pts',t:'BIG W Black Friday points on products',d:'Thousands of bonus Everyday Rewards points on participating tech, appliances, beauty and more at BIG W. Check the product page or shelf ticket for the points amount.',end:'Mostly ended 2 Dec',st:'check',g:'Good',u:'https://www.everyday.com.au/'},
+ {r:'2.5',un:'Qantas pts per $1',t:'5× points on discounted Woolworths-group eGift cards',d:'Woolworths, BIG W, Dan Murphy\'s, BWS, WISH and Your Pick eGift cards in the Everyday Rewards app. Single purchase only. Also discounted, so you get money off as well.',end:'Black Friday sale',st:'check',g:'Good',u:'https://ozbargain.com.au/node/986112'},
+ {r:'3%',un:'off',t:'3% off Woolworths and BIG W eGift cards',d:'Buy these in the Everyday Rewards app and use them for your groceries. You save 3%, and you still earn Everyday Rewards points when you shop with them.',end:'27 Jun 2027',st:'open',g:'Good',u:'https://www.everyday.com.au/'},
+ {r:'Boosts',un:'personal offers',t:'Your weekly Everyday Rewards Boosts',d:'Each week the app gives you personal offers, like 10× points on certain brands or bonus points for spending $X. You must tap "Boost" before you shop. Woolworths also runs app-wide product promos like "Boost your budget" (10× on participating products).',end:'New offers weekly',st:'open',g:'Good',u:'https://www.everyday.com.au/rewards/woolworths-offer/boost-your-budget.html'}];
+$('wl').innerHTML=WL.map(d=>`<div class="deal"><div class="r">${esc(d.r)}<small>${esc(d.un)}</small></div><div class="txt"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p>${gch(d.g)} <a href="${esc(d.u)}" target="_blank" rel="noopener">Details</a></div><div class="end">${pill(d.st)}<b>${esc(d.end)}</b></div></div>`).join('');
+const WK=[['w1','Tuesday night: check next week\'s gift card offer','Gift card sites post Woolworths\' Wednesday offer in advance'],['w2','Open the Everyday Rewards app and Boost every offer','Boosting is free, so boost everything in case you buy it'],['w3','Scan Everyday Rewards at every Woolworths, BIG W, BWS and Ampol visit','Or add the card to your phone\'s wallet so you never forget'],['w4','In a 20× week, buy gift cards for upcoming spends','Bunnings, Apple, Uber, JB Hi-Fi — whatever you\'d buy anyway'],['w5','Pay with your points credit card','Earns card points on top of Everyday Rewards'],['w6','Open online purchases from the Qantas app\'s Shopping section','Including Woolworths online orders if listed']];
+const wkKey=()=>{const d=today();const back=(d.getDay()+4)%7;return addD(d,-back).toISOString().slice(0,10)};
+S.wk=S.wk&&S.wk.k===wkKey()?S.wk:{k:wkKey()};
+$('wk').innerHTML=WK.map(w=>`<label class="chk"><input type="checkbox" data-w="${w[0]}"${S.wk[w[0]]?' checked':''}><span><b>${w[1]}</b><br><span class="foot">${w[2]}</span></span></label>`).join('');
+$('wk').addEventListener('change',e=>{const k=e.target.dataset.w;if(k){S.wk[k]=e.target.checked;save()}});
+
+/* redeem */
+function cpp(){const c=num('cp_cash'),p=num('cp_pts'),t=num('cp_tax');const v=p?(c-t)/p*100:0;
+ $('cp_out').textContent=(v>0?v.toFixed(2):'0')+'c';
+ $('cp_note').textContent=p?`You're saving $${f(Math.max(0,c-t))} in cash for ${f(p)} points.`:'Enter the points needed.';
+ $('cp_v').textContent=v>=1.9?'Strong redemption — book it':v>=1.3?'Fair value':v>0?'Poor value — pay cash and keep your points':'—';}
+['cp_cash','cp_pts','cp_tax'].forEach(i=>$(i).addEventListener('input',cpp));cpp();
+const VALS=[['Business or first class Classic Reward','2–3c+','Best use','c-ok'],['Economy Classic Reward (expensive cash fare)','1.3–2.9c','Good when fares are high','c-ok'],['Classic Plus seats','~1.0c economy, ~1.25c premium','OK if no Classic seats','c-wa'],['Qantas Hotels','~0.7c','Convenience only','c-bad'],['Points Plus Pay on flights','0.5–0.6c','Avoid','c-bad'],['Gift cards','~0.5c','Avoid','c-bad'],['Qantas Marketplace items','0.35–0.5c','Worst value','c-bad']];
+$('vals').innerHTML=VALS.map(v=>`<tr><td>${v[0]}</td><td class="n">${v[1]}</td><td><span class="chip ${v[3]}">${v[2]}</span></td></tr>`).join('');
+const Z=[[600,9200,14500,19300,29000],[1200,13800,21600,29000,43600],[2400,20700,32600,43600,65300],[3600,23300,50600,68400,102600],[4800,29000,61600,82100,123100],[5800,36200,73800,98400,147700],[7000,43200,85300,113900,170800],[8400,48200,97600,130100,null]];
+const zoneOf=mi=>Z.findIndex(z=>mi<=z[0]);
+const R=[['Brisbane → Sydney',466],['Brisbane → Melbourne',857],['Brisbane → Auckland',1426],['Brisbane → Perth',2240],['Brisbane → Bali',2765],['Brisbane → Singapore',3822],['Brisbane → Tokyo',4446],['Brisbane → Bangkok',4580],['Brisbane → Honolulu',4700],['Brisbane → Los Angeles',7177],['Brisbane → Dallas',8300],['Brisbane → London (Europe)',10280,[10280,63500,null,166300,null],10]];
+const zrow=r=>r[2]||Z[zoneOf(r[1])];const znum=r=>r[3]||zoneOf(r[1])+1;
+const cell=v=>v?f(v):'—';
+const watchSet=()=>new Set(S.watch.map(w=>w.r.toLowerCase()));
+function drawZones(){const ws=watchSet();$('zones').innerHTML=R.map(r=>{const z=zrow(r);return `<tr${ws.has(r[0].toLowerCase())?' class="hl"':''}><td>${r[0]}</td><td class="n">${znum(r)}</td><td class="n">${cell(z[1])}</td><td class="n">${cell(z[2])}</td><td class="n">${cell(z[3])}</td><td class="n">${cell(z[4])}</td></tr>`}).join('')+'<tr><td colspan="6" class="foot">London prices use Qantas\'s published Sydney–London (Zone 10) fares. Highlighted rows are on your watch list.</td></tr>';}
+$('z_mi').addEventListener('input',()=>{const m=num('z_mi');const i=zoneOf(m);$('z_out').textContent=!m?'':i<0?'Zone 9+ — see Qantas tables':`Zone ${i+1}: ${f(Z[i][1])} eco · ${f(Z[i][3])} business`});
+function drawWatch(){$('watch').innerHTML=S.watch.length?S.watch.map((w,i)=>{const m=R.find(r=>r[0].toLowerCase()===w.r.toLowerCase());const z=m?zrow(m):null;const col={Economy:1,'Premium economy':2,Business:3,First:4}[w.c];const p=z&&z[col]?` · ${f(z[col])} pts one-way`:'';return `<div class="cc"><h3>${esc(w.r)}</h3><button class="x" data-wi="${i}" type="button" aria-label="Remove ${esc(w.r)}">Remove</button><div class="meta">${esc(w.c)}${p}</div></div>`}).join(''):'<p class="empty">No routes yet.</p>';drawZones();}
+$('w_add').addEventListener('click',()=>{const r=$('w_r').value.trim();if(!r)return;S.watch.push({r,c:$('w_c').value});$('w_r').value='';save();drawWatch()});
+$('watch').addEventListener('click',e=>{const b=e.target.closest('[data-wi]');if(!b)return;S.watch.splice(+b.dataset.wi,1);save();drawWatch()});
+drawWatch();
+
+/* best route */
+function rt(){const a=num('rt_amt'),gc=parseFloat($('rt_gc').value)||0,po=num('rt_portal'),ca=num('rt_card'),li=num('rt_link');
+ const L=[['Gift card promo',a*gc],['Qantas Shopping portal',a*po],['Points credit card',a*ca],['Card-linked offer',li]];const t=L.reduce((s,x)=>s+x[1],0);
+ $('rt_out').textContent=f(t);$('rt_val').textContent=a?`${(t/a).toFixed(1)} points per $1 · worth about $${f(t*0.013)} at 1.3c a point`:'';
+ $('rt_brk').innerHTML=L.filter(x=>x[1]>0).map(x=>`<li><span>${x[0]}</span><b>${f(x[1])}</b></li>`).join('');
+ $('rt_tip').textContent=!gc?'Tip: wait for a Wednesday 20× gift card week if the store sells gift cards':!po?'Tip: check if the store is in Qantas Shopping':'Fully stacked';}
+['rt_amt','rt_gc','rt_portal','rt_card','rt_link'].forEach(i=>$(i).addEventListener('input',rt));rt();
+
+/* cards */
+function drawCards(){$('c_list').innerHTML=S.cards.length?S.cards.map((c,i)=>{const ap=new Date(c.date+'T00:00');const dl=addD(ap,c.days),fee=addM(ap,12),again=addM(ap,c.rule);const ch=[];
+ if(!c.got){const n=days(dl);ch.push(n<0?`<span class="chip c-bad">Spend deadline passed ${fd(dl)}</span>`:`<span class="chip ${n<21?'c-bad':'c-wa'}">Spend $${f(c.spend)} by ${fd(dl)} (${n} days)</span>`)}else ch.push('<span class="chip c-ok">Bonus received</span>');
+ const fn=days(fee);ch.push(`<span class="chip ${fn<30&&fn>=0?'c-bad':'c-wa'}">$${f(c.fee)} fee due ${fd(fee)}${fn>=0?` (${fn} days)`:''}</span>`);
+ ch.push(days(again)<=0?'<span class="chip c-ok">Bonus available again now</span>':`<span class="chip c-wa">Bonus again from ${fd(again)}</span>`);
+ return `<div class="cc"><h3>${esc(c.name)} · ${f(c.bonus)} pts</h3><button class="x" data-ci="${i}" type="button">Remove</button><div class="meta">${ch.join('')}<br><label style="display:inline-flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" data-cg="${i}"${c.got?' checked':''}> Bonus points received</label></div></div>`}).join(''):'<p class="empty">No cards yet. Add your first one to track its deadlines.</p>';
+ const tot=S.cards.filter(c=>c.got).reduce((s,c)=>s+c.bonus,0);if(S.cards.length)$('c_list').insertAdjacentHTML('beforeend',`<p class="foot">Bonus points collected: <b>${f(tot)}</b></p>`);}
+$('c_date').value=new Date().toISOString().slice(0,10);
+$('c_add').addEventListener('click',()=>{const name=$('c_name').value.trim(),date=$('c_date').value;if(!name||!date)return;
+ S.cards.push({name,date,bonus:num('c_bonus'),spend:num('c_spend'),days:num('c_days')||90,fee:num('c_fee'),rule:num('c_rule')||24,got:false});$('c_name').value='';save();drawCards()});
+$('c_list').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(b){S.cards.splice(+b.dataset.ci,1);save();drawCards()}});
+$('c_list').addEventListener('change',e=>{const g=e.target.dataset.cg;if(g!=null){S.cards[+g].got=e.target.checked;save();drawCards()}});
+drawCards();
+
+/* balance + status */
+const T=['b_bal','b_last','s_cur','s_fl','s_tier','s_end'];T.forEach(i=>{if(S.f[i]!=null)$(i).value=S.f[i]});
+function track(){T.forEach(i=>S.f[i]=$(i).value);save();
+ const bal=num('b_bal'),last=$('b_last').value;
+ if(!last){$('b_out').innerHTML='<span class="foot">Enter your last activity date to see when points expire.</span>'}else{const ex=addM(new Date(last+'T00:00'),18),n=days(ex);
+  $('b_out').innerHTML=`<div class="num" style="font-size:30px">${f(bal)} points</div><span class="chip ${n<60?'c-bad':n<180?'c-wa':'c-ok'}">${n<0?'Expired '+fd(ex):`Expire ${fd(ex)} (${n} days)`}</span><p style="margin:8px 0 0;font-size:14px">Worth about $${f(bal*0.013)} at 1.3c, or $${f(bal*0.025)} on a good business class seat. ${n<120&&n>=0?'Earn or spend anything soon, even a Woolworths shop, to reset the clock.':''}</p>`}
+ const sc=num('s_cur'),fl=num('s_fl'),goal=parseFloat($('s_tier').value)||300,end=$('s_end').value;
+ $('s_bar').style.width=Math.min(100,sc/goal*100)+'%';$('s_goal').textContent=f(goal)+' SC';
+ const need=Math.max(0,goal-sc),fn=Math.max(0,4-fl);let txt=need?`<b>${f(need)} Status Credits</b> to go`:'<b>Status Credit target reached</b>';
+ txt+=fn?` and <b>${fn} more eligible flight${fn>1?'s':''}</b>.`:'.';
+ if(end&&need){const d=days(new Date(end+'T00:00'));if(d>0)txt+=` That's about ${f(need/Math.max(1,d/30))} a month over the ${d} days left.`}
+ $('s_out').innerHTML=`<p style="margin:4px 0 0">${txt}</p>`;}
+T.forEach(i=>$(i).addEventListener('input',track));track();
+const G=[['g1','Points credit card','20 SC once you earn 20,000 points on a card'],['g2','Everyday Rewards, HelloFresh, Youfoodz','10 SC once you earn 1,000 points'],['g3','BP, Uber, Avis, Budget and other car partners','10 SC once you earn 1,000 points']];
+S.g=S.g||{};$('s_ground').innerHTML=G.map(g=>`<label class="chk"><input type="checkbox" data-g="${g[0]}"${S.g[g[0]]?' checked':''}><span><b>${g[1]}</b><br><span class="foot">${g[2]}</span></span></label>`).join('');
+$('s_ground').addEventListener('change',e=>{const k=e.target.dataset.g;if(k){S.g[k]=e.target.checked;save()}});
+
+/* backup */
+$('bk_copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(btoa(unescape(encodeURIComponent(JSON.stringify(S)))));$('bk_copy').textContent='Copied — paste it into this page on your other device'}catch(e){$('bk_box').style.display='grid';$('bk_txt').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('bk_msg').textContent='Copy the text in the box above.'}});
+$('bk_paste').addEventListener('click',()=>{$('bk_box').style.display='grid';$('bk_txt').value='';$('bk_txt').focus()});
+$('bk_go').addEventListener('click',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('bk_txt').value.trim()))));if(typeof o!=='object'||!o)throw 0;S=o;S.cards=S.cards||[];S.watch=S.watch||[];S.f=S.f||{};S.g=S.g||{};save();$('bk_msg').textContent='Restored. Reloading…';setTimeout(()=>location.reload(),600)}catch(e){$('bk_msg').textContent="That backup couldn't be read."}});
+
+/* partners + benchmarks */
+const B=[['Credit card sign-up bonus','60k–80k','100k','120k–150k+, or added Status Credits'],['Woolworths gift cards','5× (2.5 pts/$)','10× (5 pts/$)','20× (10 pts/$)'],['Qantas Shopping store','1–3 pts/$','5–6 pts/$','10+ pts/$'],['Qantas Hotels','3 pts/$','6 pts/$','9+ pts/$ (triple points)'],['Qantas Marketplace gift cards','3 pts/$','5–10 pts/$','Up to 15 pts/$'],['Buying points','No bonus','35–40% bonus','50% bonus, but still ~1.8c a point, so rarely worth it']];
+$('bench').innerHTML=B.map(b=>`<tr><td><b>${b[0]}</b></td><td>${b[1]}</td><td>${b[2]}</td><td>${b[3]}</td></tr>`).join('');
+const P=[
+ ['Everyday','Credit cards','0.5–1.25+ pts/$','Amex Qantas Ultimate drops from 1.25 to 1 pt/$ after 100,000 points a calendar year. Pay in full each month.'],
+ ['Everyday','Everyday Rewards (Woolworths, BIG W, BWS, Ampol)','0.5 pts/$','2,000 Everyday Rewards points convert to 1,000 Qantas Points. Gift card weeks reach 10 pts/$.'],
+ ['Everyday','BP Rewards','2 pts/L Ultimate · 1 pt/L other · 1 pt/$ in-store','Scan every fill and pay with your points card.'],
+ ['Everyday','Uber and Uber Eats','Varies','Link in the Uber app. Counts towards on-ground Status Credits.'],
+ ['Everyday','HelloFresh, Youfoodz','Varies','Counts towards on-ground Status Credits.'],
+ ['Everyday','Optus SIM Only plans','Varies by plan','Points on a new plan.'],
+ ['Shopping','Qantas Shopping (450+ stores)','1–10 pts/$','Open the store from the portal every time, and link your card for card-linked offers.'],
+ ['Shopping','Qantas Marketplace gift cards','3 pts/$ (boosts up to 15)','Marketplace and Qantas Wine gift cards earn twice: when you buy and when you spend.'],
+ ['Shopping','Qantas Wine','1 pt/$ · 3 pts/$ Premium ($99/yr)','Bonus-point cases and subscription offers can add big lumps.'],
+ ['Travel','Qantas Hotels','3 pts/$ · Luxury Offers 6','Look for double and triple promos before booking.'],
+ ['Travel','Airbnb via Qantas','1 pt/$','Book through the Qantas link.'],
+ ['Travel','TripADeal','2 pts/$ (from 1 Dec 2026)','Earn rate dropped from 3 on 1 Dec.'],
+ ['Travel','Car hire (Avis, Budget, Hertz, Europcar)','Varies','Add your Qantas number. Counts towards on-ground Status Credits.'],
+ ['Bills','Red Energy','Points on each bill paid on time','Sign-up bonus plus ongoing points. Compare prices first.'],
+ ['Bills','Sniip','10k bonus','Pay bills through the app.'],
+ ['Bills','Qantas Travel Insurance','1 pt/$ of premium + bonus','Sign-up points on every policy.'],
+ ['Bills','Qantas car and health insurance','Large sign-up bonuses','Get a quote and compare it against your current cover.'],
+ ['Banking','AMP Bank GO','1 pt per $10 average balance','Points on your savings balance instead of interest. Compare with the interest you would give up.'],
+ ['Banking','Zip Money','25k bonus','Check the current offer.']];
+const pc=['All',...new Set(P.map(p=>p[0]))];let pcur=pc.includes(S.f.p)?S.f.p:'All';
+function drawP(){$('pf').innerHTML=pc.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===pcur}">${c}</button>`).join('');
+ $('parts').innerHTML=P.filter(p=>pcur==='All'||p[0]===pcur).map(p=>`<tr><td><b>${p[1]}</b></td><td>${p[2]}</td><td>${p[3]}</td></tr>`).join('');}
+$('pf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pcur=b.dataset.c;S.f.p=pcur;save();drawP()});
+drawP();
+}
+</script>
+</body>
+</html>
