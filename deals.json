@@ -1,6 +1,15 @@
 {
- "updated": "2026-12-27T10:00+10:00",
+ "updated": "2026-12-28T10:15+10:00",
  "items": [
+  {
+   "t": "Redeem Selected Gift Cards (e.g. TCN Home) with 20%-30% Less Qantas Points @ Qantas Marketplace",
+   "u": "https://www.ozbargain.com.au/node/988634",
+   "src": "OzBargain",
+   "cat": "Qantas app",
+   "g": "Normal",
+   "rate": "",
+   "first_seen": "2026-12-28"
+  },
   {
    "t": "3x Qantas points on Amazon and 15x points on HelloFresh gift cards on Qantas Marketplace",
    "u": "https://freepoints.com.au/qantas-marketplace-10-dec-2026/",
@@ -207,15 +216,6 @@
    "g": "Normal",
    "rate": "",
    "first_seen": "2026-12-16"
-  },
-  {
-   "t": "Up to 40% Discount When Purchasing between 50,000 and 250,000 Velocity Points @ Velocity Frequent Flyer",
-   "u": "https://www.ozbargain.com.au/node/988729",
-   "src": "OzBargain",
-   "cat": "Other",
-   "g": "Normal",
-   "rate": "",
-   "first_seen": "2026-12-13"
   }
  ]
 }
